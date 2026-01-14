@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adventure Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom Styles mimicking Alto's Odyssey */
+        :root {
+            --bg-top: #241838;
+            --bg-mid: #683658;
+            --bg-low: #ce7d76;
+            --silhoutte-dark: #1a1025;
+            --text-main: #f0e6fa;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--silhoutte-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* The Sky Gradient */
+        .sky-gradient {
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-low) 100%);
+            height: 100vh;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -2;
+        }
+
+        /* Mountain Layers for Parallax */
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-repeat: repeat-x;
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1025;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #683658;
+            border-radius: 4px;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Fade Up Animation Class */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Specific layer styles */
+        .layer-1 { opacity: 0.3; bottom: 15%; fill: #4a2c4a; z-index: -1; }
+        .layer-2 { opacity: 0.6; bottom: 5%; fill: #2d1b36; z-index: 0; }
+        .layer-3 { fill: #1a1025; bottom: -1px; z-index: 1; } /* Main ground matches body bg */
+
+        /* Particle/Star effect */
+        .particle {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: drift linear infinite;
+        }
+        @keyframes drift {
+            from { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            to { transform: translateY(-100px) translateX(20px); opacity: 0; }
+        }
+
+        /* About Section Enhancements */
+        .about-bg {
+            background: radial-gradient(circle at 30% 20%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(255, 119, 198, 0.1) 0%, transparent 50%);
+        }
+
+        /* Floating Icons Animation */
+        @keyframes float-icons {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); }
+            50% { transform: translateY(-5px) rotate(-5deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .float-icon {
+            animation: float-icons 8s ease-in-out infinite;
+        }
+
+        /* Pulsing Border */
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(168, 85, 247, 0); }
+        }
+        .pulse-border {
+            animation: pulse-border 3s infinite;
+        }
+
+        /* Typing Effect */
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+        .typing-effect {
+            overflow: hidden;
+            border-right: 2px solid #a855f7;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #a855f7; }
+        }
+    </style>
+</head>
+<body class="relative min-h-screen">
+
+<!-- NAVIGATION -->
+<nav class="fixed top-0 left-0 right-0 z-50 bg-[#1a1025]/80 backdrop-blur-md border-b border-white/10">
+    <div class="container mx-auto px-6 py-4">
+        <div class="flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#hero" class="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                G-DEV
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex space-x-8">
+                <a href="#hero" class="text-purple-200 hover:text-white transition-colors">Home</a>
+                <a href="#about" class="text-purple-200 hover:text-white transition-colors">About</a>
+                <a href="#projects" class="text-purple-200 hover:text-white transition-colors">Projects</a>
+                <a href="#awards" class="text-purple-200 hover:text-white transition-colors">Certifications</a>
+                <a href="#footer" class="text-purple-200 hover:text-white transition-colors">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-purple-200 hover:text-white">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-white/10 pt-4">
+            <div class="flex flex-col space-y-4">
+                <a href="#hero" class="text-purple-200 hover:text-white transition-colors">Home</a>
+                <a href="#about" class="text-purple-200 hover:text-white transition-colors">About</a>
+                <a href="#projects" class="text-purple-200 hover:text-white transition-colors">Projects</a>
+                <a href="#awards" class="text-purple-200 hover:text-white transition-colors">Certifications</a>
+                <a href="#footer" class="text-purple-200 hover:text-white transition-colors">Contact</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+<header id="hero" class="relative h-screen w-full overflow-hidden flex flex-col items-center justify-start pt-24 lg:pt-32 text-center px-4">
+        
+        <!-- Backgrounds -->
+        <div class="sky-gradient" id="sky"></div>
+        
+        <!-- Sun/Moon -->
+        <div class="absolute top-[15%] lg:top-[10%] left-[70%] transform -translate-x-1/2 w-32 h-32 lg:w-48 lg:h-48 rounded-full bg-white blur-[2px] opacity-90 shadow-[0_0_60px_rgba(255,255,255,0.6)] z-[-1] float-anim"></div>
+
+        <!-- Content -->
+        <div class="z-10 relative max-w-4xl mx-auto space-y-6">
+            <h2 class="text-xl lg:text-2xl tracking-[0.5em] uppercase text-purple-200 font-light mb-2 reveal active">Creative Developer</h2>
+            <h1 class="text-6xl lg:text-8xl font-bold tracking-tight mb-4 drop-shadow-xl reveal active" style="font-family: 'Outfit', sans-serif;">
+                Asep Gustiawan<br><span class="text-4xl lg:text-6xl font-light">G-Dev</span>
+            </h1>
+            <p class="text-purple-100 text-lg lg:text-xl max-w-xl mx-auto italic opacity-80 reveal active">
+                "Menjelajahi dunia digital, menciptakan pengalaman web yang imersif dan indah."
+            </p>
+            
+            <div class="pt-8 reveal active">
+                <a href="#projects" class="inline-flex items-center gap-2 px-8 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 rounded-full transition-all duration-300 text-sm tracking-widest uppercase hover:scale-105">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    Lihat Karya
+                </a>
+            </div>
+        </div>
+
+        <!-- Parallax Mountains (SVGs) -->
+        <!-- Distant Mountains -->
+        <svg class="mountain layer-1" viewBox="0 0 1440 320" preserveAspectRatio="none" id="m1">
+            <path d="M0,160L48,176C96,192,192,224,288,224C384,224,480,192,576,165.3C672,139,768,117,864,128C960,139,1056,181,1152,197.3C1248,213,1344,203,1392,197.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+
+        <!-- Mid Mountains -->
+        <svg class="mountain layer-2" viewBox="0 0 1440 320" preserveAspectRatio="none" id="m2">
+            <path d="M0,224L60,213.3C120,203,240,181,360,186.7C480,192,600,224,720,213.3C840,203,960,149,1080,138.7C1200,128,1320,160,1380,176L1440,192L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z"></path>
+        </svg>
+
+        <!-- Foreground (Ground & Trees) -->
+        <svg class="mountain layer-3" viewBox="0 0 1440 320" preserveAspectRatio="none">
+             <!-- Tree Silhouettes encoded in path -->
+            <path d="M0,192L40,180L60,210L80,170L120,250L1440,250L1440,320L0,320Z"></path>
+            <!-- More detailed jagged ground -->
+            <path d="M0,250 L100,220 L200,260 L300,230 L400,270 L500,240 L600,280 L700,250 L1440,280 L1440,320 L0,320 Z"></path>
+            <!-- A big tree on the left -->
+            <path d="M100,250 L120,150 L140,250 Z" fill="#1a1025"></path>
+            <path d="M120,160 L100,190 L140,190 Z" fill="#1a1025"></path>
+            <!-- A structure/temple on the right -->
+            <path d="M1000,280 L1000,200 L1100,200 L1100,280 Z" fill="#1a1025"></path>
+            <polygon points="1000,200 1050,150 1100,200" fill="#1a1025"></polygon>
+        </svg>
+    </header>
+
+    <!-- MAIN CONTENT AREA (Dark Background) -->
+    <main class="relative z-10 bg-[#1a1025] pb-24">
+        
+        <!-- ABOUT SECTION -->
+        <section id="about" class="container mx-auto px-6 py-24 border-b border-white/5 about-bg relative overflow-hidden">
+            <!-- Subtle Mountain Background -->
+            <svg class="absolute bottom-0 left-0 w-full h-32 opacity-10" viewBox="0 0 1440 320" preserveAspectRatio="none">
+                <path d="M0,160L48,176C96,192,192,224,288,224C384,224,480,192,576,165.3C672,139,768,117,864,128C960,139,1056,181,1152,197.3C1248,213,1344,203,1392,197.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" fill="#4a2c4a"></path>
+            </svg>
+
+            <div class="flex flex-col md:flex-row items-center gap-12 max-w-5xl mx-auto relative z-10">
+                <!-- Photo Container -->
+                <div class="w-full md:w-1/2 reveal">
+                    <div class="relative group mx-auto max-w-sm">
+                        <!-- Subtle Glow Effect -->
+                        <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-20 group-hover:opacity-50 transition duration-500"></div>
+                        <!-- Photo Frame -->
+                        <div class="relative aspect-[4/5] bg-[#2a1b3d] rounded-lg overflow-hidden border border-white/20 shadow-2xl">
+                            <!-- Placeholder Image (Ganti src dengan foto asli Anda) -->
+                            <img src="foto1.jpg" alt="Profile Photo" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500 grayscale group-hover:grayscale-0">
+                            <!-- Subtle Overlay -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-purple-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Text -->
+                <div class="w-full md:w-1/2 reveal transition-delay-200 text-center md:text-left">
+                    <p class="text-purple-300 text-sm tracking-[0.3em] uppercase mb-4">The Adventurer</p>
+                    <h3 class="text-3xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">About Me</h3>
+                    <p class="text-purple-100/80 leading-relaxed mb-6 text-lg">
+                        Halo! Saya <span class="text-purple-300 font-semibold">G-Dev</span>, seorang penjelajah kode yang berbasis di Indonesia. Seperti perjalanan di gurun yang tak berujung, saya selalu mencari tantangan baru dalam pengembangan web.
+                    </p>
+                    <p class="text-purple-100/80 leading-relaxed mb-8">
+                        Fokus utama saya adalah menciptakan antarmuka yang tidak hanya fungsional tetapi juga menenangkan dan indah dipandang, menggabungkan estetika seni dengan logika pemrograman.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4 justify-center md:justify-start mb-8">
+                        <div class="px-4 py-2 bg-white/10 backdrop-blur-sm rounded border border-white/20 text-sm hover:bg-white/20 transition-all">
+                            <span class="text-purple-400 font-bold block">3+</span> Years Exp
+                        </div>
+                        <div class="px-4 py-2 bg-white/10 backdrop-blur-sm rounded border border-white/20 text-sm hover:bg-white/20 transition-all">
+                            <span class="text-purple-400 font-bold block">20+</span> Projects
+                        </div>
+                        <div class="px-4 py-2 bg-white/10 backdrop-blur-sm rounded border border-white/20 text-sm hover:bg-white/20 transition-all">
+                            <span class="text-purple-400 font-bold block">∞</span> Passion
+                        </div>
+                    </div>
+
+                    <a href="#" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-full transition-all duration-300 hover:scale-105 shadow-lg">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Download CV
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECT SECTION (Updated: Full Projects) -->
+        <section id="projects" class="container mx-auto px-6 py-24">
+            <div class="text-center mb-16 reveal">
+                <p class="text-purple-300 text-sm tracking-[0.3em] uppercase mb-4">Featured Work</p>
+                <h3 class="text-3xl md:text-5xl font-bold">The Adventure So Far</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Project Card 1 -->
+                <div class="group relative rounded-lg overflow-hidden border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 reveal">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="contoh_project1.jpg" alt="Project 1" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold mb-2">E-Commerce Zen</h4>
+                        <p class="text-purple-200 text-sm mb-4 leading-relaxed">Platform belanja online dengan desain minimalis dan performa tinggi menggunakan React dan Node.js.</p>
+                        <a href="#" class="text-xs uppercase tracking-widest border-b border-transparent group-hover:border-white transition-all pb-1">Lihat Detail</a>
+                    </div>
+                </div>
+
+                <!-- Project Card 2 -->
+                <div class="group relative rounded-lg overflow-hidden border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 reveal transition-delay-100">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="contoh_project2.jpg" alt="Project 2" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold mb-2">Travel App UI</h4>
+                        <p class="text-purple-200 text-sm mb-4 leading-relaxed">Aplikasi mobile untuk pemesanan tiket dengan fokus pada pengalaman pengguna yang halus dan intuitif.</p>
+                        <a href="#" class="text-xs uppercase tracking-widest border-b border-transparent group-hover:border-white transition-all pb-1">Lihat Detail</a>
+                    </div>
+                </div>
+
+                <!-- Project Card 3 (Added) -->
+                <div class="group relative rounded-lg overflow-hidden border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-500 reveal transition-delay-200">
+                    <div class="aspect-video overflow-hidden">
+                        <img src="contoh_project1.jpg" alt="Project 3" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-bold mb-2">Indie Game Hub</h4>
+                        <p class="text-purple-200 text-sm mb-4 leading-relaxed">Komunitas game indie berbasis web dengan fitur forum diskusi real-time dan galeri artwork.</p>
+                        <a href="#" class="text-xs uppercase tracking-widest border-b border-transparent group-hover:border-white transition-all pb-1">Lihat Detail</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS / QUOTES SECTION -->
+        <section class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-12 text-center max-w-4xl mx-auto">
+                <div class="reveal">
+                    <p class="italic text-purple-300 text-sm mb-3">"Clean Code"</p>
+                    <div class="flex justify-center items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                        <i data-lucide="code-2" class="w-6 h-6"></i>
+                        <span class="font-bold text-xl tracking-tighter">HTML5</span>
+                    </div>
+                </div>
+                <div class="reveal transition-delay-100">
+                    <p class="italic text-purple-300 text-sm mb-3">"Modern Style"</p>
+                    <div class="flex justify-center items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                        <i data-lucide="palette" class="w-6 h-6"></i>
+                        <span class="font-bold text-xl tracking-tighter">CSS3</span>
+                    </div>
+                </div>
+                <div class="reveal transition-delay-200">
+                    <p class="italic text-purple-300 text-sm mb-3">"Interactive"</p>
+                    <div class="flex justify-center items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                        <span class="font-bold text-xl tracking-tighter">JS ES6</span>
+                    </div>
+                </div>
+                <div class="reveal transition-delay-300">
+                    <p class="italic text-purple-300 text-sm mb-3">"Responsive"</p>
+                    <div class="flex justify-center items-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                        <i data-lucide="layout" class="w-6 h-6"></i>
+                        <span class="font-bold text-xl tracking-tighter">Tailwind</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AWARDS / BADGES SECTION -->
+        <section class="py-24 container mx-auto px-6 reveal">
+            <div class="text-center mb-16">
+                <p class="text-purple-300 text-sm tracking-[0.3em] uppercase mb-4">Achievements</p>
+                <h3 class="text-3xl md:text-4xl font-bold">Certifications</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <!-- Certificate Card 1 -->
+                <div class="group relative bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:bg-white/10 transition-all duration-300 hover:-translate-y-2">
+                    <!-- Image Placeholder Area -->
+                    <div class="aspect-[4/3] bg-[#0f0915] relative overflow-hidden border-b border-white/5">
+                        <img src="sertivikat1.jpg" alt="Certificate 1" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 text-purple-100">Google UX Design</h4>
+                        <p class="text-purple-300/60 text-xs uppercase tracking-wider mb-4">Coursera • 2023</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors">
+                            Lihat Kredensial <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Certificate Card 2 -->
+                <div class="group relative bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:bg-white/10 transition-all duration-300 hover:-translate-y-2">
+                    <div class="aspect-[4/3] bg-[#0f0915] relative overflow-hidden border-b border-white/5">
+                        <img src="sertivikat2.jpg" alt="Certificate 2" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 text-purple-100">AWS Cloud Practitioner</h4>
+                        <p class="text-purple-300/60 text-xs uppercase tracking-wider mb-4">Amazon Web Services • 2024</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors">
+                            Lihat Kredensial <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Certificate Card 3 -->
+                <div class="group relative bg-white/5 border border-white/10 rounded-xl overflow-hidden hover:bg-white/10 transition-all duration-300 hover:-translate-y-2">
+                    <div class="aspect-[4/3] bg-[#0f0915] relative overflow-hidden border-b border-white/5">
+                        <img src="sertivikat1.jpg" alt="Certificate 3" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-bold mb-2 text-purple-100">Full Stack Bootcamp</h4>
+                        <p class="text-purple-300/60 text-xs uppercase tracking-wider mb-4">Rakamin Academy • 2023</p>
+                        <a href="#" class="inline-flex items-center gap-2 text-xs font-bold text-white/50 hover:text-white transition-colors">
+                            Lihat Kredensial <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER / CONTACT (The "Newsletter" spot) -->
+        <footer class="container mx-auto px-6 text-center pb-12 pt-12 border-t border-white/5 reveal">
+            <div class="mb-12">
+                <p class="text-sm tracking-[0.2em] mb-2 text-purple-300">"Bekerja samalah dengan kami"</p>
+                <div class="flex items-center justify-center gap-2 mb-8">
+                    <i data-lucide="mountain" class="w-6 h-6"></i>
+                    <span class="font-bold tracking-widest">G-Dev PORTFOLIO</span>
+                </div>
+
+                <p class="text-xs text-purple-300 mb-6">Mulai petualangan digital bersamaku.</p>
+
+                <form onsubmit="event.preventDefault(); alert('Pesan terkirim (Demo)!')" class="max-w-md mx-auto space-y-4">
+                    <input type="text" placeholder="Nama Anda..." class="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:bg-white/10 focus:border-purple-400/50 transition-colors text-white placeholder-purple-300/50">
+                    <input type="email" placeholder="Email Anda..." class="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:bg-white/10 focus:border-purple-400/50 transition-colors text-white placeholder-purple-300/50">
+                    <textarea placeholder="Pesan Anda..." rows="3" class="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-sm focus:outline-none focus:bg-white/10 focus:border-purple-400/50 transition-colors text-white placeholder-purple-300/50 resize-none"></textarea>
+                    <button type="submit" class="w-full bg-purple-400/20 hover:bg-purple-400/40 text-purple-100 px-6 py-3 rounded text-sm uppercase tracking-wider transition-colors border border-purple-400/30 hover:scale-105">
+                        Kirim Pesan
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex justify-center gap-8 mb-8">
+                <a href="#" class="hover:text-purple-300 transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-purple-300 transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                <a href="#" class="hover:text-purple-300 transition-colors"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+            </div>
+
+            <p class="text-[10px] text-purple-400/40 tracking-widest">
+                DESIGN INSPIRED BY ALTO'S ODYSSEY<br>
+                BUILT BY G-DEV
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Reveal Animation on Scroll
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+
+        // Simple Parallax Effect
+        window.addEventListener('scroll', function() {
+            let scrollPosition = window.pageYOffset;
+
+            // Move mountains at different speeds
+            document.getElementById('m1').style.transform = `translateY(${scrollPosition * 0.1}px)`;
+            document.getElementById('m2').style.transform = `translateY(${scrollPosition * 0.05}px)`;
+
+            // Fade out hero text
+            const heroText = document.querySelector('header div.z-10');
+            if(heroText) {
+                heroText.style.opacity = 1 - (scrollPosition / 400);
+                heroText.style.transform = `translateY(${scrollPosition * 0.3}px)`;
+            }
+        });
+
+        // Create random particles (stars/dust)
+        const sky = document.getElementById('sky');
+        const particleCount = 20;
+
+        for (let i = 0; i < particleCount; i++) {
+            let particle = document.createElement('div');
+            particle.classList.add('particle');
+
+            // Random size, position, and duration
+            let size = Math.random() * 3 + 1;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.top = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 10 + 5}s`;
+
+            sky.appendChild(particle);
+        }
+    </script>
+</body>
+</html>
